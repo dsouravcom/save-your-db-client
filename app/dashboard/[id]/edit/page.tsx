@@ -1,13 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -192,8 +185,15 @@ export default function EditDbConfigPage() {
 
     if (loadingConfig) {
         return (
-            <div className="flex h-screen items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <div className="flex h-[calc(100vh-4rem)] items-center justify-center bg-muted/10">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    </div>
+                    <p className="text-sm text-muted-foreground font-medium animate-pulse">
+                        Loading configuration...
+                    </p>
+                </div>
             </div>
         );
     }
@@ -201,48 +201,60 @@ export default function EditDbConfigPage() {
     if (!config) return null;
 
     return (
-        <div className="max-w-2xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <div className="max-w-3xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
             <div className="flex items-center gap-4">
                 <Link href={`/dashboard/${configId}`}>
-                    <Button variant="ghost" size="icon">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="rounded-xl h-10 w-10 hover:bg-muted/50"
+                    >
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                 </Link>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
+                    <h1 className="text-3xl font-medium tracking-tight">
                         Edit Configuration
                     </h1>
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-muted-foreground font-light mt-1">
                         Updating:{" "}
-                        <span className="font-medium">{config.label}</span>
+                        <span className="font-medium text-foreground">
+                            {config.label}
+                        </span>
                     </p>
                 </div>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Database Details</CardTitle>
-                    <CardDescription>
+            <div className="bg-card border border-border/50 rounded-3xl shadow-sm overflow-hidden">
+                <div className="p-6 border-b border-border/50 bg-muted/10">
+                    <h2 className="text-lg font-medium">Database Details</h2>
+                    <p className="text-sm text-muted-foreground font-light mt-1">
                         Update the connection details for this database.
                         Credentials are stored encrypted. Leave password /
                         connection URL blank to keep the existing value.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
+                    </p>
+                </div>
+                <div className="p-6 sm:p-8">
                     <form
                         onSubmit={form.handleSubmit(onSubmit)}
-                        className="space-y-5"
+                        className="space-y-6"
                     >
                         {/* Label */}
                         <div className="space-y-2">
-                            <Label htmlFor="label">Label</Label>
+                            <Label
+                                htmlFor="label"
+                                className="text-sm font-medium"
+                            >
+                                Label
+                            </Label>
                             <Input
                                 id="label"
                                 placeholder="My Production DB"
+                                className="h-12 rounded-xl bg-muted/30 border-border/50 focus-visible:ring-primary/20"
                                 {...form.register("label")}
                             />
                             {form.formState.errors.label && (
-                                <p className="text-xs text-destructive">
+                                <p className="text-xs text-destructive font-medium">
                                     {form.formState.errors.label.message}
                                 </p>
                             )}
@@ -250,10 +262,12 @@ export default function EditDbConfigPage() {
 
                         {/* DB Type (read-only) */}
                         <div className="space-y-2">
-                            <Label>Database Type</Label>
-                            <div className="flex items-center h-10 px-3 rounded-md border bg-muted text-sm text-muted-foreground">
+                            <Label className="text-sm font-medium">
+                                Database Type
+                            </Label>
+                            <div className="flex items-center h-12 px-4 rounded-xl border border-border/50 bg-muted/30 text-sm text-muted-foreground font-medium">
                                 {config.dbType}
-                                <span className="ml-2 text-xs opacity-60">
+                                <span className="ml-2 text-xs font-light opacity-70">
                                     (cannot be changed)
                                 </span>
                             </div>
@@ -261,7 +275,9 @@ export default function EditDbConfigPage() {
 
                         {/* Schedule */}
                         <div className="space-y-2">
-                            <Label>Backup Schedule</Label>
+                            <Label className="text-sm font-medium">
+                                Backup Schedule
+                            </Label>
                             <Select
                                 value={backupSchedule}
                                 onValueChange={(val) =>
@@ -269,20 +285,32 @@ export default function EditDbConfigPage() {
                                     form.setValue("backupSchedule", val as any)
                                 }
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className="h-12 rounded-xl bg-muted/30 border-border/50">
                                     <SelectValue placeholder="Frequency" />
                                 </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="EVERY_HOUR">
+                                <SelectContent className="rounded-xl border-border/50">
+                                    <SelectItem
+                                        value="EVERY_HOUR"
+                                        className="rounded-lg"
+                                    >
                                         Hourly
                                     </SelectItem>
-                                    <SelectItem value="EVERY_3_HOURS">
+                                    <SelectItem
+                                        value="EVERY_3_HOURS"
+                                        className="rounded-lg"
+                                    >
                                         Every 3 Hours
                                     </SelectItem>
-                                    <SelectItem value="EVERY_6_HOURS">
+                                    <SelectItem
+                                        value="EVERY_6_HOURS"
+                                        className="rounded-lg"
+                                    >
                                         Every 6 Hours
                                     </SelectItem>
-                                    <SelectItem value="EVERY_DAY">
+                                    <SelectItem
+                                        value="EVERY_DAY"
+                                        className="rounded-lg"
+                                    >
                                         Daily
                                     </SelectItem>
                                 </SelectContent>
@@ -290,168 +318,217 @@ export default function EditDbConfigPage() {
                         </div>
 
                         {/* Connection Mode toggle */}
-                        <div className="space-y-2">
-                            <Label>Connection Method</Label>
-                            <div className="flex gap-4">
-                                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                                    <input
-                                        type="radio"
-                                        value="url"
-                                        {...form.register("connectionMode")}
-                                        className="accent-primary"
-                                    />
-                                    Connection String
+                        <div className="space-y-3 pt-2">
+                            <Label className="text-sm font-medium">
+                                Connection Method
+                            </Label>
+                            <div className="flex gap-6 p-4 rounded-xl border border-border/50 bg-muted/10">
+                                <label className="flex items-center gap-3 text-sm font-medium cursor-pointer group">
+                                    <div className="relative flex items-center justify-center">
+                                        <input
+                                            type="radio"
+                                            value="url"
+                                            {...form.register("connectionMode")}
+                                            className="peer sr-only"
+                                        />
+                                        <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 peer-checked:border-primary peer-checked:bg-primary transition-all"></div>
+                                        <div className="absolute w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                    </div>
+                                    <span className="group-hover:text-primary transition-colors">
+                                        Connection String
+                                    </span>
                                 </label>
-                                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                                    <input
-                                        type="radio"
-                                        value="fields"
-                                        {...form.register("connectionMode")}
-                                        className="accent-primary"
-                                    />
-                                    Manual Fields
+                                <label className="flex items-center gap-3 text-sm font-medium cursor-pointer group">
+                                    <div className="relative flex items-center justify-center">
+                                        <input
+                                            type="radio"
+                                            value="fields"
+                                            {...form.register("connectionMode")}
+                                            className="peer sr-only"
+                                        />
+                                        <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 peer-checked:border-primary peer-checked:bg-primary transition-all"></div>
+                                        <div className="absolute w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                    </div>
+                                    <span className="group-hover:text-primary transition-colors">
+                                        Manual Fields
+                                    </span>
                                 </label>
                             </div>
                         </div>
 
-                        {connectionMode === "url" ? (
-                            <div className="space-y-2">
-                                <Label htmlFor="connectionUrl">
-                                    Connection URL
-                                </Label>
-                                <Input
-                                    id="connectionUrl"
-                                    placeholder={
-                                        config.connectionMode === "url"
-                                            ? "Re-enter to update (hidden for security)"
-                                            : "postgresql://user:password@host:5432/dbname"
-                                    }
-                                    {...form.register("connectionUrl")}
-                                />
-                                {config.connectionMode === "url" && (
-                                    <p className="text-xs text-muted-foreground">
-                                        Your stored URL is encrypted. Leave
-                                        blank to keep the existing one (only
-                                        possible if not switching modes).
-                                    </p>
-                                )}
-                                {form.formState.errors.connectionUrl && (
-                                    <p className="text-xs text-destructive">
-                                        {
-                                            form.formState.errors.connectionUrl
-                                                .message
+                        <div className="p-5 rounded-2xl border border-border/50 bg-muted/5 space-y-4">
+                            {connectionMode === "url" ? (
+                                <div className="space-y-2">
+                                    <Label
+                                        htmlFor="connectionUrl"
+                                        className="text-sm font-medium"
+                                    >
+                                        Connection URL
+                                    </Label>
+                                    <Input
+                                        id="connectionUrl"
+                                        className="h-12 rounded-xl bg-background border-border/50 font-mono text-sm focus-visible:ring-primary/20"
+                                        placeholder={
+                                            config.connectionMode === "url"
+                                                ? "Re-enter to update (hidden for security)"
+                                                : "postgresql://user:password@host:5432/dbname"
                                         }
-                                    </p>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div className="space-y-1">
-                                        <Label htmlFor="host">Host</Label>
+                                        {...form.register("connectionUrl")}
+                                    />
+                                    {config.connectionMode === "url" && (
+                                        <p className="text-xs text-muted-foreground font-light mt-1.5">
+                                            Your stored URL is encrypted. Leave
+                                            blank to keep the existing one (only
+                                            possible if not switching modes).
+                                        </p>
+                                    )}
+                                    {form.formState.errors.connectionUrl && (
+                                        <p className="text-xs text-destructive font-medium">
+                                            {
+                                                form.formState.errors
+                                                    .connectionUrl.message
+                                            }
+                                        </p>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="space-y-2 sm:col-span-2">
+                                            <Label
+                                                htmlFor="host"
+                                                className="text-sm font-medium"
+                                            >
+                                                Host
+                                            </Label>
+                                            <Input
+                                                id="host"
+                                                className="h-12 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20"
+                                                {...form.register("host")}
+                                                placeholder="localhost"
+                                            />
+                                            {form.formState.errors.host && (
+                                                <p className="text-xs text-destructive font-medium">
+                                                    {
+                                                        form.formState.errors
+                                                            .host.message
+                                                    }
+                                                </p>
+                                            )}
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label
+                                                htmlFor="port"
+                                                className="text-sm font-medium"
+                                            >
+                                                Port
+                                            </Label>
+                                            <Input
+                                                id="port"
+                                                type="number"
+                                                className="h-12 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20"
+                                                {...form.register("port", {
+                                                    valueAsNumber: true,
+                                                })}
+                                                placeholder="5432"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label
+                                            htmlFor="dbName"
+                                            className="text-sm font-medium"
+                                        >
+                                            Database Name
+                                        </Label>
                                         <Input
-                                            id="host"
-                                            {...form.register("host")}
-                                            placeholder="localhost"
+                                            id="dbName"
+                                            className="h-12 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20"
+                                            {...form.register("dbName")}
+                                            placeholder="mydb"
                                         />
-                                        {form.formState.errors.host && (
-                                            <p className="text-xs text-destructive">
+                                        {form.formState.errors.dbName && (
+                                            <p className="text-xs text-destructive font-medium">
                                                 {
-                                                    form.formState.errors.host
+                                                    form.formState.errors.dbName
                                                         .message
                                                 }
                                             </p>
                                         )}
                                     </div>
-                                    <div className="space-y-1">
-                                        <Label htmlFor="port">Port</Label>
-                                        <Input
-                                            id="port"
-                                            type="number"
-                                            {...form.register("port", {
-                                                valueAsNumber: true,
-                                            })}
-                                            placeholder="5432"
-                                        />
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label
+                                                htmlFor="username"
+                                                className="text-sm font-medium"
+                                            >
+                                                Username
+                                            </Label>
+                                            <Input
+                                                id="username"
+                                                className="h-12 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20"
+                                                {...form.register("username")}
+                                                placeholder="postgres"
+                                            />
+                                            {form.formState.errors.username && (
+                                                <p className="text-xs text-destructive font-medium">
+                                                    {
+                                                        form.formState.errors
+                                                            .username.message
+                                                    }
+                                                </p>
+                                            )}
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label
+                                                htmlFor="password"
+                                                className="text-sm font-medium flex items-center justify-between"
+                                            >
+                                                <span>Password</span>
+                                                <span className="text-[10px] text-muted-foreground font-light uppercase tracking-wider">
+                                                    Optional
+                                                </span>
+                                            </Label>
+                                            <Input
+                                                id="password"
+                                                type="password"
+                                                className="h-12 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20"
+                                                {...form.register("password")}
+                                                placeholder="Leave blank to keep existing"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
-                                <div className="space-y-1">
-                                    <Label htmlFor="dbName">
-                                        Database Name
-                                    </Label>
-                                    <Input
-                                        id="dbName"
-                                        {...form.register("dbName")}
-                                        placeholder="mydb"
-                                    />
-                                    {form.formState.errors.dbName && (
-                                        <p className="text-xs text-destructive">
-                                            {
-                                                form.formState.errors.dbName
-                                                    .message
-                                            }
-                                        </p>
-                                    )}
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div className="space-y-1">
-                                        <Label htmlFor="username">
-                                            Username
-                                        </Label>
-                                        <Input
-                                            id="username"
-                                            {...form.register("username")}
-                                            placeholder="postgres"
-                                        />
-                                        {form.formState.errors.username && (
-                                            <p className="text-xs text-destructive">
-                                                {
-                                                    form.formState.errors
-                                                        .username.message
-                                                }
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="space-y-1">
-                                        <Label htmlFor="password">
-                                            Password{" "}
-                                            <span className="text-xs text-muted-foreground font-normal">
-                                                (leave blank to keep existing)
-                                            </span>
-                                        </Label>
-                                        <Input
-                                            id="password"
-                                            type="password"
-                                            {...form.register("password")}
-                                            placeholder="Leave blank to keep existing"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
 
-                        <div className="flex justify-end gap-3 pt-2">
+                        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-6 border-t border-border/50">
                             <Button
                                 type="button"
                                 variant="outline"
+                                className="h-12 rounded-xl px-6"
                                 onClick={() =>
                                     router.push(`/dashboard/${configId}`)
                                 }
                             >
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={isSaving}>
+                            <Button
+                                type="submit"
+                                disabled={isSaving}
+                                className="h-12 rounded-xl px-8 shadow-sm"
+                            >
                                 {isSaving ? (
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                                 ) : (
-                                    <Save className="mr-2 h-4 w-4" />
+                                    <Save className="mr-2 h-5 w-5" />
                                 )}
                                 Save Changes
                             </Button>
                         </div>
                     </form>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
         </div>
     );
 }

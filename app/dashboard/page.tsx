@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Dialog,
     DialogContent,
@@ -33,6 +32,7 @@ import { dbConfigSchema, DbConfigValues } from "@/lib/validations/db-config";
 import { ApiResponse, DashboardStats, DbConfig, Pagination } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
+import { motion } from "framer-motion";
 import {
     Activity,
     ArrowRight,
@@ -133,20 +133,44 @@ export default function DashboardPage() {
     if (authLoading || !user) {
         return (
             <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-                <Loader2 className="w-8 h-8 animate-spin" />
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
     }
 
+    const containerVariants = {
+        hidden: { opacity: 0 },
+        show: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1,
+            },
+        },
+    };
+
+    const itemVariants = {
+        hidden: { opacity: 0, y: 20 },
+        show: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.4, ease: "easeOut" as const },
+        },
+    };
+
     return (
-        <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">
+        <div className="max-w-7xl mx-auto p-6 sm:p-12 lg:p-24 space-y-16">
+            <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+                className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6"
+            >
+                <div className="space-y-2">
+                    <h1 className="text-4xl font-medium tracking-tight">
                         Dashboard
                     </h1>
-                    <p className="text-muted-foreground">
-                        Manage your database backups.
+                    <p className="text-lg text-muted-foreground font-light">
+                        Manage your database backups and monitor activity.
                     </p>
                 </div>
                 <AddDbDialog
@@ -154,97 +178,127 @@ export default function DashboardPage() {
                     setOpen={setDialogOpen}
                     onSuccess={fetchDbConfigs}
                 />
-            </div>
+            </motion.div>
 
             {/* ── Stats overview ─────────────────────────────────────── */}
             {dashStats && (
-                <div className="space-y-4">
+                <motion.div
+                    variants={containerVariants}
+                    initial="hidden"
+                    animate="show"
+                    className="space-y-8"
+                >
                     {/* KPI cards */}
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-lg border bg-card p-4 flex items-start gap-3">
-                            <div className="p-2 rounded-md bg-blue-50">
-                                <Database className="h-4 w-4 text-blue-600" />
-                            </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        <motion.div
+                            variants={itemVariants}
+                            className="rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-all duration-300"
+                        >
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm text-muted-foreground font-medium tracking-wide">
                                     Total Databases
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <div className="p-2 rounded-xl bg-blue-500/10">
+                                    <Database className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                                </div>
+                            </div>
+                            <div>
+                                <p className="text-4xl font-medium tracking-tight">
                                     {dashStats.totalConfigs}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-sm text-muted-foreground mt-1 font-light">
                                     {dashStats.activeConfigs} active
                                     {dashStats.pausedConfigs > 0 &&
                                         `, ${dashStats.pausedConfigs} paused`}
                                 </p>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <div className="rounded-lg border bg-card p-4 flex items-start gap-3">
-                            <div className="p-2 rounded-md bg-green-50">
-                                <CheckCircle2 className="h-4 w-4 text-green-600" />
-                            </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                        <motion.div
+                            variants={itemVariants}
+                            className="rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-all duration-300"
+                        >
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm text-muted-foreground font-medium tracking-wide">
                                     Successful Backups
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <div className="p-2 rounded-xl bg-green-500/10">
+                                    <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
+                                </div>
+                            </div>
+                            <div>
+                                <p className="text-4xl font-medium tracking-tight">
                                     {dashStats.successfulBackups}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-sm text-muted-foreground mt-1 font-light">
                                     {dashStats.successfulBackupsLast24h} in last
                                     24h
                                 </p>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <div className="rounded-lg border bg-card p-4 flex items-start gap-3">
-                            <div className="p-2 rounded-md bg-red-50">
-                                <XCircle className="h-4 w-4 text-red-500" />
-                            </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                        <motion.div
+                            variants={itemVariants}
+                            className="rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-all duration-300"
+                        >
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm text-muted-foreground font-medium tracking-wide">
                                     Failed Backups
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <div className="p-2 rounded-xl bg-red-500/10">
+                                    <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
+                                </div>
+                            </div>
+                            <div>
+                                <p className="text-4xl font-medium tracking-tight">
                                     {dashStats.failedBackups}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-sm text-muted-foreground mt-1 font-light">
                                     {dashStats.totalBackups > 0
                                         ? `${Math.round((dashStats.successfulBackups / dashStats.totalBackups) * 100)}% success rate`
                                         : "No backups yet"}
                                 </p>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <div className="rounded-lg border bg-card p-4 flex items-start gap-3">
-                            <div className="p-2 rounded-md bg-purple-50">
-                                <ServerCrash className="h-4 w-4 text-purple-600" />
-                            </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                        <motion.div
+                            variants={itemVariants}
+                            className="rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-all duration-300"
+                        >
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm text-muted-foreground font-medium tracking-wide">
                                     Total Backups
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <div className="p-2 rounded-xl bg-purple-500/10">
+                                    <ServerCrash className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                                </div>
+                            </div>
+                            <div>
+                                <p className="text-4xl font-medium tracking-tight">
                                     {dashStats.totalBackups}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-sm text-muted-foreground mt-1 font-light">
                                     across all databases
                                 </p>
                             </div>
-                        </div>
+                        </motion.div>
                     </div>
 
                     {/* 7-day activity chart */}
                     {dashStats.last7dActivity.some((d) => d.total > 0) && (
-                        <div className="rounded-lg border bg-card p-4">
-                            <div className="flex items-center gap-2 mb-3">
-                                <Activity className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-sm font-medium">
-                                    Last 7 Days Activity
+                        <motion.div
+                            variants={itemVariants}
+                            className="rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm p-8 shadow-sm"
+                        >
+                            <div className="flex items-center gap-3 mb-8">
+                                <div className="p-2 rounded-xl bg-primary/10">
+                                    <Activity className="h-4 w-4 text-primary" />
+                                </div>
+                                <span className="text-lg font-medium tracking-tight">
+                                    Activity Overview
                                 </span>
                             </div>
-                            <div className="flex items-end gap-1.5 h-14">
+                            <div className="flex items-end gap-3 h-32">
                                 {dashStats.last7dActivity.map((d) => {
                                     const maxVal = Math.max(
                                         ...dashStats.last7dActivity.map(
@@ -256,94 +310,106 @@ export default function DashboardPage() {
                                     return (
                                         <div
                                             key={d.date}
-                                            className="flex-1 flex flex-col items-center gap-0.5 group"
-                                            title={`${format(new Date(d.date), "MMM d")}: ${d.success} ok, ${d.failed} failed`}
+                                            className="flex-1 flex flex-col items-center gap-2 group relative"
                                         >
+                                            {/* Tooltip */}
+                                            <div className="absolute -top-12 opacity-0 group-hover:opacity-100 transition-opacity bg-popover text-popover-foreground text-xs py-1 px-2 rounded-md shadow-md whitespace-nowrap pointer-events-none z-10 border border-border/50">
+                                                {format(
+                                                    new Date(d.date),
+                                                    "MMM d",
+                                                )}
+                                                : {d.success} ok, {d.failed}{" "}
+                                                failed
+                                            </div>
+
                                             {d.total === 0 ? (
-                                                <div className="w-full h-1 rounded-sm bg-muted" />
+                                                <div className="w-full h-2 rounded-full bg-muted/50" />
                                             ) : (
                                                 <div
-                                                    className="w-full rounded-sm transition-all"
+                                                    className="w-full rounded-full transition-all duration-500 ease-out group-hover:opacity-80"
                                                     style={{
-                                                        height: `${Math.max(pct, 8)}%`,
+                                                        height: `${Math.max(pct, 10)}%`,
                                                         backgroundColor:
                                                             d.failed > 0
-                                                                ? "#ef4444"
-                                                                : "#22c55e",
+                                                                ? "var(--color-destructive)"
+                                                                : "var(--color-primary)",
                                                     }}
                                                 />
                                             )}
-                                            <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 whitespace-nowrap">
-                                                {format(
-                                                    new Date(d.date),
-                                                    "MM/dd",
-                                                )}
+                                            <span className="text-xs text-muted-foreground font-light">
+                                                {format(new Date(d.date), "EE")}
                                             </span>
                                         </div>
                                     );
                                 })}
                             </div>
-                            <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                    <span className="w-2 h-2 rounded-sm bg-green-500 inline-block" />
-                                    Success
-                                </span>
-                                <span className="flex items-center gap-1">
-                                    <span className="w-2 h-2 rounded-sm bg-red-400 inline-block" />
-                                    Failed
-                                </span>
-                            </div>
-                        </div>
+                        </motion.div>
                     )}
-                </div>
+                </motion.div>
             )}
 
-            {loading ? (
-                <div className="space-y-4">
-                    {[1, 2, 3].map((i) => (
-                        <div
-                            key={i}
-                            className="h-24 bg-muted animate-pulse rounded-lg"
-                        />
-                    ))}
-                </div>
-            ) : dbConfigs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-muted/20 border-2 border-dashed rounded-lg">
-                    <Database className="w-16 h-16 text-muted-foreground mb-4 opacity-50" />
-                    <h2 className="text-xl font-semibold mb-2">
-                        No databases configured
-                    </h2>
-                    <p className="text-muted-foreground mb-6">
-                        Start by adding your first database connection.
-                    </p>
-                    <Button onClick={() => setDialogOpen(true)}>
-                        <Plus className="mr-2 h-4 w-4" /> Add Database
-                    </Button>
-                </div>
-            ) : (
-                <>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Databases</CardTitle>
-                            <div className="text-sm text-muted-foreground">
-                                {pagination?.total || 0} configurations found
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+            >
+                {loading ? (
+                    <div className="space-y-4">
+                        {[1, 2, 3].map((i) => (
+                            <div
+                                key={i}
+                                className="h-24 bg-muted/50 animate-pulse rounded-2xl"
+                            />
+                        ))}
+                    </div>
+                ) : dbConfigs.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-32 bg-muted/10 border border-dashed border-border/50 rounded-3xl">
+                        <div className="h-20 w-20 rounded-full bg-primary/5 flex items-center justify-center mb-6">
+                            <Database className="w-10 h-10 text-primary/40" />
+                        </div>
+                        <h2 className="text-2xl font-medium tracking-tight mb-3">
+                            No databases configured
+                        </h2>
+                        <p className="text-muted-foreground font-light mb-8 max-w-md text-center">
+                            Start by adding your first database connection to
+                            enable automated backups.
+                        </p>
+                        <Button
+                            onClick={() => setDialogOpen(true)}
+                            size="lg"
+                            className="rounded-full px-8"
+                        >
+                            <Plus className="mr-2 h-5 w-5" /> Add Database
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="space-y-6">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-2xl font-medium tracking-tight">
+                                Configurations
+                            </h2>
+                            <div className="text-sm text-muted-foreground font-light">
+                                {pagination?.total || 0} total
                             </div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
+                        </div>
+
+                        <div className="grid gap-4">
                             {dbConfigs.map((config) => (
-                                <div
+                                <motion.div
                                     key={config.id}
-                                    className="relative flex items-center border rounded-lg group hover:bg-muted/50 transition-all"
+                                    whileHover={{ scale: 1.005 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="relative flex items-center border border-border/50 rounded-2xl bg-card/30 hover:bg-card/80 transition-colors shadow-sm hover:shadow-md"
                                 >
                                     <Link
                                         href={`/dashboard/${config.id}`}
-                                        className="flex items-center gap-4 flex-1 p-4 min-w-0"
+                                        className="flex items-center gap-6 flex-1 p-6 min-w-0"
                                     >
                                         <div
-                                            className={`p-2 rounded-full shrink-0 ${
+                                            className={`p-4 rounded-2xl shrink-0 transition-colors ${
                                                 config.isPaused
-                                                    ? "bg-muted"
-                                                    : "bg-primary/10"
+                                                    ? "bg-muted/50"
+                                                    : "bg-primary/5"
                                             }`}
                                         >
                                             <Database
@@ -352,26 +418,29 @@ export default function DashboardPage() {
                                                         ? "text-muted-foreground"
                                                         : config.dbType ===
                                                             "POSTGRES"
-                                                          ? "text-blue-600"
-                                                          : "text-orange-600"
+                                                          ? "text-blue-600 dark:text-blue-400"
+                                                          : "text-orange-600 dark:text-orange-400"
                                                 }`}
                                             />
                                         </div>
-                                        <div className="min-w-0">
-                                            <h3 className="font-semibold text-lg items-center flex gap-2">
-                                                {config.label}
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-3 mb-2">
+                                                <h3 className="font-medium text-xl tracking-tight truncate">
+                                                    {config.label}
+                                                </h3>
                                                 {config.isPaused && (
-                                                    <span className="text-xs font-medium bg-orange-100 text-orange-700 border border-orange-200 px-2 py-0.5 rounded-full">
+                                                    <span className="text-xs font-medium bg-orange-500/10 text-orange-600 dark:text-orange-400 px-2.5 py-1 rounded-full">
                                                         Paused
                                                     </span>
                                                 )}
-                                                <ArrowRight className="w-4 h-4 opacity-0 -ml-2 group-hover:opacity-100 group-hover:ml-0 transition-all text-muted-foreground" />
-                                            </h3>
-                                            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1 flex-wrap">
-                                                <span className="font-medium bg-muted px-2 py-0.5 rounded text-xs">
+                                            </div>
+                                            <div className="flex items-center gap-3 text-sm text-muted-foreground font-light flex-wrap">
+                                                <span className="font-medium bg-muted/50 px-2.5 py-1 rounded-md text-xs tracking-wide">
                                                     {config.dbType}
                                                 </span>
-                                                <span>•</span>
+                                                <span className="text-border">
+                                                    •
+                                                </span>
                                                 <span>
                                                     {config.isPaused
                                                         ? "Backups paused"
@@ -379,50 +448,59 @@ export default function DashboardPage() {
                                                 </span>
                                                 {config.host && (
                                                     <>
-                                                        <span>•</span>
-                                                        <span className="truncate max-w-50 font-mono text-xs bg-muted px-1 rounded">
+                                                        <span className="text-border">
+                                                            •
+                                                        </span>
+                                                        <span className="truncate max-w-[200px] font-mono text-xs bg-muted/30 px-2 py-1 rounded-md">
                                                             {config.host}
                                                         </span>
                                                     </>
                                                 )}
                                             </div>
                                         </div>
+                                        <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-primary/5 text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-4 group-hover:translate-x-0">
+                                            <ArrowRight className="w-5 h-5" />
+                                        </div>
                                     </Link>
-                                    <div className="pr-3 shrink-0">
+                                    <div className="pr-6 shrink-0">
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    className="h-8 w-8"
+                                                    className="h-10 w-10 rounded-full hover:bg-muted"
                                                     title="Options"
                                                 >
-                                                    <MoreHorizontal className="h-4 w-4" />
+                                                    <MoreHorizontal className="h-5 w-5" />
                                                 </Button>
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
+                                            <DropdownMenuContent
+                                                align="end"
+                                                className="w-48 rounded-xl p-2"
+                                            >
                                                 <DropdownMenuItem
                                                     onClick={() =>
                                                         router.push(
                                                             `/dashboard/${config.id}/edit`,
                                                         )
                                                     }
+                                                    className="rounded-lg cursor-pointer py-2.5"
                                                 >
                                                     <Pencil className="mr-2 h-4 w-4" />
-                                                    Edit
+                                                    Edit Configuration
                                                 </DropdownMenuItem>
-                                                <DropdownMenuSeparator />
+                                                <DropdownMenuSeparator className="my-1" />
                                                 <DropdownMenuItem
                                                     onClick={() =>
                                                         handleTogglePause(
                                                             config.id,
                                                         )
                                                     }
-                                                    className={
+                                                    className={`rounded-lg cursor-pointer py-2.5 ${
                                                         config.isPaused
-                                                            ? "text-green-600 focus:text-green-600"
-                                                            : "text-orange-600 focus:text-orange-600"
-                                                    }
+                                                            ? "text-green-600 focus:text-green-600 focus:bg-green-500/10"
+                                                            : "text-orange-600 focus:text-orange-600 focus:bg-orange-500/10"
+                                                    }`}
                                                 >
                                                     {config.isPaused ? (
                                                         <PlayCircle className="mr-2 h-4 w-4" />
@@ -436,43 +514,47 @@ export default function DashboardPage() {
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </div>
-                                </div>
+                                </motion.div>
                             ))}
-                        </CardContent>
-                    </Card>
-
-                    {pagination && pagination.totalPages > 1 && (
-                        <div className="flex items-center justify-center gap-2 pt-8">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    setPage((p) => Math.max(1, p - 1))
-                                }
-                                disabled={!pagination.hasPrev}
-                            >
-                                Previous
-                            </Button>
-                            <div className="text-sm text-muted-foreground tabular-nums">
-                                Page {pagination.page} of{" "}
-                                {pagination.totalPages}
-                            </div>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    setPage((p) =>
-                                        Math.min(pagination.totalPages, p + 1),
-                                    )
-                                }
-                                disabled={!pagination.hasNext}
-                            >
-                                Next
-                            </Button>
                         </div>
-                    )}
-                </>
-            )}
+
+                        {pagination && pagination.totalPages > 1 && (
+                            <div className="flex items-center justify-center gap-4 pt-12">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setPage((p) => Math.max(1, p - 1))
+                                    }
+                                    disabled={!pagination.hasPrev}
+                                    className="rounded-full px-6"
+                                >
+                                    Previous
+                                </Button>
+                                <div className="text-sm text-muted-foreground font-medium tabular-nums">
+                                    {pagination.page} / {pagination.totalPages}
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setPage((p) =>
+                                            Math.min(
+                                                pagination.totalPages,
+                                                p + 1,
+                                            ),
+                                        )
+                                    }
+                                    disabled={!pagination.hasNext}
+                                    className="rounded-full px-6"
+                                >
+                                    Next
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </motion.div>
         </div>
     );
 }
@@ -557,39 +639,49 @@ function AddDbDialog({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" /> Add Database
+                <Button
+                    size="lg"
+                    className="rounded-full px-6 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5"
+                >
+                    <Plus className="mr-2 h-5 w-5" /> Add Database
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
-                <DialogHeader>
-                    <DialogTitle>Add Database</DialogTitle>
-                    <DialogDescription>
+            <DialogContent className="sm:max-w-lg overflow-y-auto max-h-[90vh] rounded-3xl p-8">
+                <DialogHeader className="mb-6">
+                    <DialogTitle className="text-2xl font-medium tracking-tight">
+                        Add Database
+                    </DialogTitle>
+                    <DialogDescription className="text-base font-light">
                         Configure a new database connection for automated
                         backups.
                     </DialogDescription>
                 </DialogHeader>
                 <form
                     onSubmit={form.handleSubmit(onSubmit)}
-                    className="space-y-4 py-4"
+                    className="space-y-6"
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="label">Label</Label>
+                    <div className="space-y-3">
+                        <Label htmlFor="label" className="text-sm font-medium">
+                            Label
+                        </Label>
                         <Input
                             id="label"
-                            placeholder="My Production DB"
+                            placeholder="e.g. Production PostgreSQL"
+                            className="h-12 rounded-xl bg-muted/30 border-border/50 focus-visible:ring-primary/20"
                             {...form.register("label")}
                         />
                         {form.formState.errors.label && (
-                            <p className="text-xs text-destructive">
+                            <p className="text-xs text-destructive font-medium">
                                 {form.formState.errors.label.message}
                             </p>
                         )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <Label>Type</Label>
+                    <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-3">
+                            <Label className="text-sm font-medium">
+                                Database Type
+                            </Label>
                             <Select
                                 value={dbType}
                                 onValueChange={(val) =>
@@ -597,20 +689,30 @@ function AddDbDialog({
                                     form.setValue("dbType", val as any)
                                 }
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className="h-12 rounded-xl bg-muted/30 border-border/50 focus:ring-primary/20">
                                     <SelectValue placeholder="Select type" />
                                 </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="POSTGRES">
+                                <SelectContent className="rounded-xl">
+                                    <SelectItem
+                                        value="POSTGRES"
+                                        className="rounded-lg py-2.5"
+                                    >
                                         PostgreSQL
                                     </SelectItem>
-                                    <SelectItem value="MYSQL">MySQL</SelectItem>
+                                    <SelectItem
+                                        value="MYSQL"
+                                        className="rounded-lg py-2.5"
+                                    >
+                                        MySQL
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        <div className="space-y-2">
-                            <Label>Schedule</Label>
+                        <div className="space-y-3">
+                            <Label className="text-sm font-medium">
+                                Backup Schedule
+                            </Label>
                             <Select
                                 value={backupSchedule}
                                 onValueChange={(val) =>
@@ -618,20 +720,32 @@ function AddDbDialog({
                                     form.setValue("backupSchedule", val as any)
                                 }
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className="h-12 rounded-xl bg-muted/30 border-border/50 focus:ring-primary/20">
                                     <SelectValue placeholder="Frequency" />
                                 </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="EVERY_HOUR">
+                                <SelectContent className="rounded-xl">
+                                    <SelectItem
+                                        value="EVERY_HOUR"
+                                        className="rounded-lg py-2.5"
+                                    >
                                         Hourly
                                     </SelectItem>
-                                    <SelectItem value="EVERY_3_HOURS">
+                                    <SelectItem
+                                        value="EVERY_3_HOURS"
+                                        className="rounded-lg py-2.5"
+                                    >
                                         Every 3 Hours
                                     </SelectItem>
-                                    <SelectItem value="EVERY_6_HOURS">
+                                    <SelectItem
+                                        value="EVERY_6_HOURS"
+                                        className="rounded-lg py-2.5"
+                                    >
                                         Every 6 Hours
                                     </SelectItem>
-                                    <SelectItem value="EVERY_DAY">
+                                    <SelectItem
+                                        value="EVERY_DAY"
+                                        className="rounded-lg py-2.5"
+                                    >
                                         Daily
                                     </SelectItem>
                                 </SelectContent>
@@ -639,142 +753,206 @@ function AddDbDialog({
                         </div>
                     </div>
 
-                    <div className="space-y-2">
-                        <Label>Connection Method</Label>
-                        <div className="flex gap-4">
-                            <label className="flex items-center gap-2 text-sm cursor-pointer">
-                                <input
-                                    type="radio"
-                                    value="url"
-                                    {...form.register("connectionMode")}
-                                    className="accent-primary"
-                                />
-                                Connection String
+                    <div className="space-y-4 pt-2">
+                        <Label className="text-sm font-medium">
+                            Connection Method
+                        </Label>
+                        <div className="flex gap-6 p-1">
+                            <label className="flex items-center gap-3 text-sm cursor-pointer group">
+                                <div className="relative flex items-center justify-center">
+                                    <input
+                                        type="radio"
+                                        value="url"
+                                        {...form.register("connectionMode")}
+                                        className="peer sr-only"
+                                    />
+                                    <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 peer-checked:border-primary peer-checked:bg-primary transition-all"></div>
+                                    <div className="absolute w-2 h-2 rounded-full bg-background opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                </div>
+                                <span className="font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                                    Connection String
+                                </span>
                             </label>
-                            <label className="flex items-center gap-2 text-sm cursor-pointer">
-                                <input
-                                    type="radio"
-                                    value="fields"
-                                    {...form.register("connectionMode")}
-                                    className="accent-primary"
-                                />
-                                Manual Fields
+                            <label className="flex items-center gap-3 text-sm cursor-pointer group">
+                                <div className="relative flex items-center justify-center">
+                                    <input
+                                        type="radio"
+                                        value="fields"
+                                        {...form.register("connectionMode")}
+                                        className="peer sr-only"
+                                    />
+                                    <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 peer-checked:border-primary peer-checked:bg-primary transition-all"></div>
+                                    <div className="absolute w-2 h-2 rounded-full bg-background opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                </div>
+                                <span className="font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                                    Manual Fields
+                                </span>
                             </label>
                         </div>
                     </div>
 
-                    {connectionMode === "url" ? (
-                        <div className="space-y-2">
-                            <Label htmlFor="connectionUrl">
-                                Connection URL
-                            </Label>
-                            <Input
-                                id="connectionUrl"
-                                placeholder="postgresql://user:password@host:5432/dbname"
-                                {...form.register("connectionUrl")}
-                            />
-                            {form.formState.errors.connectionUrl && (
-                                <p className="text-xs text-destructive">
-                                    {
-                                        form.formState.errors.connectionUrl
-                                            .message
-                                    }
-                                </p>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="space-y-3">
-                            <div className="grid grid-cols-2 gap-2">
-                                <div className="space-y-1">
-                                    <Label htmlFor="host">Host</Label>
-                                    <Input
-                                        id="host"
-                                        {...form.register("host")}
-                                        placeholder="localhost"
-                                    />
-                                    {form.formState.errors.host && (
-                                        <p className="text-xs text-destructive">
-                                            {form.formState.errors.host.message}
-                                        </p>
-                                    )}
-                                </div>
-                                <div className="space-y-1">
-                                    <Label htmlFor="port">Port</Label>
-                                    <Input
-                                        id="port"
-                                        type="number"
-                                        {...form.register("port", {
-                                            valueAsNumber: true,
-                                        })}
-                                        placeholder="5432"
-                                    />
-                                    {form.formState.errors.port && (
-                                        <p className="text-xs text-destructive">
-                                            {form.formState.errors.port.message}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="dbName">Database Name</Label>
+                    <div className="bg-muted/10 p-6 rounded-2xl border border-border/30">
+                        {connectionMode === "url" ? (
+                            <div className="space-y-3">
+                                <Label
+                                    htmlFor="connectionUrl"
+                                    className="text-sm font-medium"
+                                >
+                                    Connection URL
+                                </Label>
                                 <Input
-                                    id="dbName"
-                                    {...form.register("dbName")}
-                                    placeholder="mydb"
+                                    id="connectionUrl"
+                                    placeholder="postgresql://user:password@host:5432/dbname"
+                                    className="h-12 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20 font-mono text-sm"
+                                    {...form.register("connectionUrl")}
                                 />
-                                {form.formState.errors.dbName && (
-                                    <p className="text-xs text-destructive">
-                                        {form.formState.errors.dbName.message}
+                                {form.formState.errors.connectionUrl && (
+                                    <p className="text-xs text-destructive font-medium">
+                                        {
+                                            form.formState.errors.connectionUrl
+                                                .message
+                                        }
                                     </p>
                                 )}
                             </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div className="space-y-1">
-                                    <Label htmlFor="username">Username</Label>
+                        ) : (
+                            <div className="space-y-5">
+                                <div className="grid grid-cols-3 gap-4">
+                                    <div className="col-span-2 space-y-2">
+                                        <Label
+                                            htmlFor="host"
+                                            className="text-xs font-medium text-muted-foreground"
+                                        >
+                                            Host
+                                        </Label>
+                                        <Input
+                                            id="host"
+                                            {...form.register("host")}
+                                            placeholder="localhost"
+                                            className="h-11 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20 font-mono text-sm"
+                                        />
+                                        {form.formState.errors.host && (
+                                            <p className="text-xs text-destructive font-medium">
+                                                {
+                                                    form.formState.errors.host
+                                                        .message
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label
+                                            htmlFor="port"
+                                            className="text-xs font-medium text-muted-foreground"
+                                        >
+                                            Port
+                                        </Label>
+                                        <Input
+                                            id="port"
+                                            type="number"
+                                            {...form.register("port", {
+                                                valueAsNumber: true,
+                                            })}
+                                            placeholder="5432"
+                                            className="h-11 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20 font-mono text-sm"
+                                        />
+                                        {form.formState.errors.port && (
+                                            <p className="text-xs text-destructive font-medium">
+                                                {
+                                                    form.formState.errors.port
+                                                        .message
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label
+                                        htmlFor="dbName"
+                                        className="text-xs font-medium text-muted-foreground"
+                                    >
+                                        Database Name
+                                    </Label>
                                     <Input
-                                        id="username"
-                                        {...form.register("username")}
-                                        placeholder="postgres"
+                                        id="dbName"
+                                        {...form.register("dbName")}
+                                        placeholder="mydb"
+                                        className="h-11 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20 font-mono text-sm"
                                     />
-                                    {form.formState.errors.username && (
-                                        <p className="text-xs text-destructive">
+                                    {form.formState.errors.dbName && (
+                                        <p className="text-xs text-destructive font-medium">
                                             {
-                                                form.formState.errors.username
+                                                form.formState.errors.dbName
                                                     .message
                                             }
                                         </p>
                                     )}
                                 </div>
-                                <div className="space-y-1">
-                                    <Label htmlFor="password">Password</Label>
-                                    <Input
-                                        id="password"
-                                        type="password"
-                                        {...form.register("password")}
-                                        placeholder="******"
-                                    />
-                                    {form.formState.errors.password && (
-                                        <p className="text-xs text-destructive">
-                                            {
-                                                form.formState.errors.password
-                                                    .message
-                                            }
-                                        </p>
-                                    )}
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label
+                                            htmlFor="username"
+                                            className="text-xs font-medium text-muted-foreground"
+                                        >
+                                            Username
+                                        </Label>
+                                        <Input
+                                            id="username"
+                                            {...form.register("username")}
+                                            placeholder="postgres"
+                                            className="h-11 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20 font-mono text-sm"
+                                        />
+                                        {form.formState.errors.username && (
+                                            <p className="text-xs text-destructive font-medium">
+                                                {
+                                                    form.formState.errors
+                                                        .username.message
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label
+                                            htmlFor="password"
+                                            className="text-xs font-medium text-muted-foreground"
+                                        >
+                                            Password
+                                        </Label>
+                                        <Input
+                                            id="password"
+                                            type="password"
+                                            {...form.register("password")}
+                                            placeholder="••••••••"
+                                            className="h-11 rounded-xl bg-background border-border/50 focus-visible:ring-primary/20 font-mono text-sm"
+                                        />
+                                        {form.formState.errors.password && (
+                                            <p className="text-xs text-destructive font-medium">
+                                                {
+                                                    form.formState.errors
+                                                        .password.message
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
 
-                    <DialogFooter>
+                    <DialogFooter className="pt-4">
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             onClick={() => setOpen(false)}
+                            className="rounded-full px-6"
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={isLoading}>
+                        <Button
+                            type="submit"
+                            disabled={isLoading}
+                            className="rounded-full px-8 shadow-sm"
+                        >
                             {isLoading && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}

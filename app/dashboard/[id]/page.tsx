@@ -2,13 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -302,19 +295,38 @@ export default function DbConfigDetailsPage() {
 
     if (loading) {
         return (
-            <div className="flex h-screen items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <div className="flex h-[calc(100vh-4rem)] items-center justify-center bg-muted/10">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    </div>
+                    <p className="text-sm text-muted-foreground font-medium animate-pulse">
+                        Loading configuration...
+                    </p>
+                </div>
             </div>
         );
     }
 
     if (!config) {
         return (
-            <div className="flex flex-col items-center justify-center h-screen gap-4">
-                <h2 className="text-xl font-semibold">
-                    Configuration not found
-                </h2>
-                <Button onClick={() => router.push("/dashboard")}>
+            <div className="flex flex-col items-center justify-center h-[calc(100vh-4rem)] gap-6 bg-muted/10">
+                <div className="h-16 w-16 rounded-3xl bg-destructive/10 flex items-center justify-center">
+                    <AlertTriangle className="h-8 w-8 text-destructive" />
+                </div>
+                <div className="text-center space-y-2">
+                    <h2 className="text-2xl font-medium tracking-tight">
+                        Configuration not found
+                    </h2>
+                    <p className="text-muted-foreground font-light">
+                        The database configuration you&apos;re looking for
+                        doesn&apos;t exist or has been deleted.
+                    </p>
+                </div>
+                <Button
+                    onClick={() => router.push("/dashboard")}
+                    className="rounded-xl h-11 px-6 shadow-sm"
+                >
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
                 </Button>
             </div>
@@ -322,33 +334,48 @@ export default function DbConfigDetailsPage() {
     }
 
     return (
-        <div className="space-y-6 container py-6 mx-auto">
-            <div className="flex items-center gap-4">
-                <Link href="/dashboard">
-                    <Button variant="ghost" size="icon">
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                </Link>
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">
-                        {config.label}
-                    </h1>
-                    <p className="text-muted-foreground capitalize flex items-center gap-2">
-                        {config.dbType} •{" "}
-                        <span className="text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-600 border">
-                            {config.connectionMode === "url"
-                                ? "Connection URL Mode"
-                                : "Fields Mode"}
-                        </span>
-                    </p>
+        <div className="space-y-8 container py-8 mx-auto max-w-6xl">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+                <div className="flex items-center gap-4">
+                    <Link href="/dashboard">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="rounded-xl h-10 w-10 hover:bg-muted/50"
+                        >
+                            <ArrowLeft className="h-5 w-5" />
+                        </Button>
+                    </Link>
+                    <div>
+                        <h1 className="text-3xl font-medium tracking-tight">
+                            {config.label}
+                        </h1>
+                        <div className="flex items-center gap-3 mt-1">
+                            <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary capitalize">
+                                {config.dbType}
+                            </span>
+                            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
+                                {config.connectionMode === "url"
+                                    ? "Connection URL Mode"
+                                    : "Fields Mode"}
+                            </span>
+                        </div>
+                    </div>
                 </div>
-                <div className="ml-auto flex gap-2">
-                    <Button onClick={refreshData} variant="outline" size="sm">
+                <div className="flex items-center gap-2">
+                    <Button
+                        onClick={refreshData}
+                        variant="outline"
+                        size="sm"
+                        className="rounded-xl h-10 shadow-sm border-border/50"
+                    >
                         <RefreshCw className="mr-2 h-4 w-4" /> Refresh
                     </Button>
                     <Button
                         onClick={handleTriggerBackup}
                         disabled={triggeringBackup}
+                        className="rounded-xl h-10 shadow-sm"
                     >
                         {triggeringBackup ? (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -360,29 +387,33 @@ export default function DbConfigDetailsPage() {
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button
-                                variant="ghost"
+                                variant="outline"
                                 size="icon"
-                                className="h-9 w-9"
+                                className="h-10 w-10 rounded-xl shadow-sm border-border/50"
                             >
                                 <MoreHorizontal className="h-4 w-4" />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent
+                            align="end"
+                            className="rounded-xl border-border/50 shadow-md"
+                        >
                             <DropdownMenuItem
                                 onClick={() =>
                                     router.push(`/dashboard/${configId}/edit`)
                                 }
+                                className="rounded-lg cursor-pointer"
                             >
                                 <Pencil className="mr-2 h-4 w-4" />
-                                Edit
+                                Edit Configuration
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator />
+                            <DropdownMenuSeparator className="bg-border/50" />
                             <DropdownMenuItem
                                 onClick={() => setDeleteDialogOpen(true)}
-                                className="text-destructive focus:text-destructive"
+                                className="text-destructive focus:text-destructive focus:bg-destructive/10 rounded-lg cursor-pointer"
                             >
                                 <Trash2 className="mr-2 h-4 w-4" />
-                                Delete
+                                Delete Configuration
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -390,129 +421,141 @@ export default function DbConfigDetailsPage() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Configuration Details</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                        <div className="grid grid-cols-3 gap-1">
-                            <span className="font-semibold text-muted-foreground">
-                                Type:
+                <div className="bg-card border border-border/50 rounded-3xl shadow-sm overflow-hidden">
+                    <div className="p-6 border-b border-border/50 bg-muted/10">
+                        <h3 className="font-medium flex items-center gap-2">
+                            <Database className="h-4 w-4 text-primary" />
+                            Configuration Details
+                        </h3>
+                    </div>
+                    <div className="p-6 space-y-4 text-sm">
+                        <div className="grid grid-cols-3 gap-2 items-center">
+                            <span className="font-medium text-muted-foreground">
+                                Type
                             </span>
-                            <span className="col-span-2">{config.dbType}</span>
+                            <span className="col-span-2 font-medium">
+                                {config.dbType}
+                            </span>
                         </div>
-                        <div className="grid grid-cols-3 gap-1">
-                            <span className="font-semibold text-muted-foreground">
-                                Schedule:
+                        <div className="grid grid-cols-3 gap-2 items-center">
+                            <span className="font-medium text-muted-foreground">
+                                Schedule
                             </span>
-                            <span className="col-span-2">
+                            <span className="col-span-2 font-medium">
                                 {config.backupSchedule || "Manual Only"}
                             </span>
                         </div>
                         {config.connectionMode === "fields" && (
                             <>
-                                <div className="grid grid-cols-3 gap-1">
-                                    <span className="font-semibold text-muted-foreground">
-                                        Host:
+                                <div className="grid grid-cols-3 gap-2 items-center">
+                                    <span className="font-medium text-muted-foreground">
+                                        Host
                                     </span>
-                                    <span className="col-span-2">
+                                    <span className="col-span-2 font-medium">
                                         {config.host}
                                     </span>
                                 </div>
-                                <div className="grid grid-cols-3 gap-1">
-                                    <span className="font-semibold text-muted-foreground">
-                                        Port:
+                                <div className="grid grid-cols-3 gap-2 items-center">
+                                    <span className="font-medium text-muted-foreground">
+                                        Port
                                     </span>
-                                    <span className="col-span-2">
+                                    <span className="col-span-2 font-medium">
                                         {config.port}
                                     </span>
                                 </div>
-                                <div className="grid grid-cols-3 gap-1">
-                                    <span className="font-semibold text-muted-foreground">
-                                        Database:
+                                <div className="grid grid-cols-3 gap-2 items-center">
+                                    <span className="font-medium text-muted-foreground">
+                                        Database
                                     </span>
-                                    <span className="col-span-2">
+                                    <span className="col-span-2 font-medium">
                                         {config.dbName}
                                     </span>
                                 </div>
-                                <div className="grid grid-cols-3 gap-1">
-                                    <span className="font-semibold text-muted-foreground">
-                                        User:
+                                <div className="grid grid-cols-3 gap-2 items-center">
+                                    <span className="font-medium text-muted-foreground">
+                                        User
                                     </span>
-                                    <span className="col-span-2">
+                                    <span className="col-span-2 font-medium">
                                         {config.username}
                                     </span>
                                 </div>
                             </>
                         )}
                         {config.connectionMode === "url" && (
-                            <div className="grid grid-cols-3 gap-1">
-                                <span className="font-semibold text-muted-foreground">
-                                    Connection:
+                            <div className="grid grid-cols-3 gap-2 items-center">
+                                <span className="font-medium text-muted-foreground">
+                                    Connection
                                 </span>
-                                <span className="col-span-2 text-xs italic text-muted-foreground font-mono bg-slate-50 p-1 rounded border overflow-hidden text-ellipsis whitespace-nowrap block w-full max-w-62.5">
+                                <span className="col-span-2 text-xs italic text-muted-foreground font-mono bg-muted/30 p-2 rounded-xl border border-border/50 overflow-hidden text-ellipsis whitespace-nowrap block w-full">
                                     (Hidden secure URL)
                                 </span>
                             </div>
                         )}
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Quick Stats</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
+                <div className="bg-card border border-border/50 rounded-3xl shadow-sm overflow-hidden flex flex-col">
+                    <div className="p-6 border-b border-border/50 bg-muted/10">
+                        <h3 className="font-medium flex items-center gap-2">
+                            <Activity className="h-4 w-4 text-primary" />
+                            Quick Stats
+                        </h3>
+                    </div>
+                    <div className="p-6 flex-1 flex flex-col justify-center">
                         {configStats ? (
-                            <>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="rounded-lg border p-3 bg-slate-50 flex flex-col gap-1">
+                            <div className="space-y-6">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="rounded-2xl border border-border/50 p-4 bg-muted/10 flex flex-col gap-1.5">
                                         <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                                             Total Backups
                                         </span>
-                                        <span className="text-3xl font-bold">
+                                        <span className="text-3xl font-medium tracking-tight">
                                             {configStats.totalBackups}
                                         </span>
                                     </div>
-                                    <div className="rounded-lg border p-3 bg-green-50 flex flex-col gap-1">
-                                        <span className="text-xs text-green-700 font-medium uppercase tracking-wider flex items-center gap-1">
-                                            <CheckCircle2 className="h-3 w-3" />
+                                    <div className="rounded-2xl border border-green-200/50 p-4 bg-green-50/30 flex flex-col gap-1.5">
+                                        <span className="text-xs text-green-600 font-medium uppercase tracking-wider flex items-center gap-1.5">
+                                            <CheckCircle2 className="h-3.5 w-3.5" />
                                             Successful
                                         </span>
-                                        <span className="text-3xl font-bold text-green-700">
+                                        <span className="text-3xl font-medium tracking-tight text-green-600">
                                             {configStats.successCount}
                                         </span>
                                     </div>
-                                    <div className="rounded-lg border p-3 bg-red-50 flex flex-col gap-1">
-                                        <span className="text-xs text-red-600 font-medium uppercase tracking-wider flex items-center gap-1">
-                                            <XCircle className="h-3 w-3" />
+                                    <div className="rounded-2xl border border-red-200/50 p-4 bg-red-50/30 flex flex-col gap-1.5">
+                                        <span className="text-xs text-red-600 font-medium uppercase tracking-wider flex items-center gap-1.5">
+                                            <XCircle className="h-3.5 w-3.5" />
                                             Failed
                                         </span>
-                                        <span className="text-3xl font-bold text-red-600">
+                                        <span className="text-3xl font-medium tracking-tight text-red-600">
                                             {configStats.failedCount}
                                         </span>
                                     </div>
-                                    <div className="rounded-lg border p-3 bg-slate-50 flex flex-col gap-1">
+                                    <div className="rounded-2xl border border-border/50 p-4 bg-muted/10 flex flex-col gap-1.5">
                                         <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                                             Success Rate
                                         </span>
-                                        <span className="text-3xl font-bold">
+                                        <span className="text-3xl font-medium tracking-tight">
                                             {configStats.successRate}%
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* success rate bar */}
-                                <div className="space-y-1">
-                                    <div className="h-2 rounded-full bg-muted overflow-hidden">
+                                <div className="space-y-2">
+                                    <div className="flex justify-between text-xs font-medium text-muted-foreground">
+                                        <span>Reliability Score</span>
+                                        <span>{configStats.successRate}%</span>
+                                    </div>
+                                    <div className="h-2.5 rounded-full bg-muted/50 overflow-hidden">
                                         <div
-                                            className="h-full rounded-full transition-all"
+                                            className="h-full rounded-full transition-all duration-1000 ease-out"
                                             style={{
                                                 width: `${configStats.successRate}%`,
                                                 backgroundColor:
                                                     configStats.successRate >=
                                                     80
-                                                        ? "#22c55e"
+                                                        ? "var(--color-primary)"
                                                         : configStats.successRate >=
                                                             50
                                                           ? "#f59e0b"
@@ -523,45 +566,51 @@ export default function DbConfigDetailsPage() {
                                 </div>
 
                                 {configStats.lastSuccessfulBackup && (
-                                    <div className="text-xs text-muted-foreground border rounded-md p-2 bg-muted/40">
-                                        <span className="font-medium">
-                                            Last successful:{" "}
-                                        </span>
-                                        {format(
-                                            new Date(
-                                                configStats.lastSuccessfulBackup
-                                                    .createdAt,
-                                            ),
-                                            "MMM d, yyyy HH:mm",
-                                        )}
-                                        {configStats.lastSuccessfulBackup
-                                            .fileName && (
-                                            <span className="block font-mono mt-0.5 truncate">
-                                                {
-                                                    configStats
-                                                        .lastSuccessfulBackup
-                                                        .fileName
-                                                }
+                                    <div className="text-sm text-muted-foreground border border-border/50 rounded-xl p-3 bg-muted/10 flex items-start gap-3">
+                                        <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                                        <div>
+                                            <span className="font-medium text-foreground block">
+                                                Last successful backup
                                             </span>
-                                        )}
+                                            <span className="block mt-0.5">
+                                                {format(
+                                                    new Date(
+                                                        configStats
+                                                            .lastSuccessfulBackup
+                                                            .createdAt,
+                                                    ),
+                                                    "MMM d, yyyy HH:mm",
+                                                )}
+                                            </span>
+                                            {configStats.lastSuccessfulBackup
+                                                .fileName && (
+                                                <span className="block font-mono text-xs mt-1 truncate max-w-[200px] sm:max-w-[300px]">
+                                                    {
+                                                        configStats
+                                                            .lastSuccessfulBackup
+                                                            .fileName
+                                                    }
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 )}
-                            </>
+                            </div>
                         ) : (
                             <div className="grid grid-cols-2 gap-4">
-                                <div className="flex flex-col gap-1 rounded-lg border p-4 bg-slate-50">
+                                <div className="flex flex-col gap-1.5 rounded-2xl border border-border/50 p-5 bg-muted/10">
                                     <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                                         Total Backups
                                     </span>
-                                    <span className="text-3xl font-bold">
+                                    <span className="text-3xl font-medium tracking-tight">
                                         {backups.length}
                                     </span>
                                 </div>
-                                <div className="flex flex-col gap-1 rounded-lg border p-4 bg-slate-50">
+                                <div className="flex flex-col gap-1.5 rounded-2xl border border-border/50 p-5 bg-muted/10">
                                     <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                                         Last Backup
                                     </span>
-                                    <span className="text-sm font-medium mt-auto">
+                                    <span className="text-lg font-medium mt-auto">
                                         {backups.length > 0
                                             ? format(
                                                   new Date(
@@ -574,25 +623,25 @@ export default function DbConfigDetailsPage() {
                                 </div>
                             </div>
                         )}
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
             </div>
 
             {/* 30-day activity chart */}
             {configStats &&
                 configStats.dailyActivity.some((d) => d.total > 0) && (
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <Activity className="h-4 w-4" />
+                    <div className="bg-card border border-border/50 rounded-3xl shadow-sm overflow-hidden">
+                        <div className="p-6 border-b border-border/50 bg-muted/10">
+                            <h3 className="font-medium flex items-center gap-2">
+                                <Activity className="h-4 w-4 text-primary" />
                                 30-Day Backup Activity
-                            </CardTitle>
-                            <CardDescription>
+                            </h3>
+                            <p className="text-sm text-muted-foreground mt-1 font-light">
                                 Daily backup runs over the past 30 days.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="flex items-end gap-0.5 h-16">
+                            </p>
+                        </div>
+                        <div className="p-6">
+                            <div className="flex items-end gap-1 h-24">
                                 {configStats.dailyActivity.map((d) => {
                                     const maxVal = Math.max(
                                         ...configStats.dailyActivity.map(
@@ -604,20 +653,39 @@ export default function DbConfigDetailsPage() {
                                     return (
                                         <div
                                             key={d.date}
-                                            className="flex-1 flex flex-col items-center group"
-                                            title={`${format(new Date(d.date), "MMM d")}: ${d.success} ok${d.failed > 0 ? `, ${d.failed} failed` : ""}`}
+                                            className="flex-1 flex flex-col items-center group relative"
                                         >
+                                            {/* Tooltip */}
+                                            <div className="absolute bottom-full mb-2 hidden group-hover:block z-10">
+                                                <div className="bg-popover text-popover-foreground text-xs rounded-lg py-1.5 px-2.5 shadow-md whitespace-nowrap border border-border/50">
+                                                    <span className="font-medium block mb-0.5">
+                                                        {format(
+                                                            new Date(d.date),
+                                                            "MMM d, yyyy",
+                                                        )}
+                                                    </span>
+                                                    <span className="text-green-500">
+                                                        {d.success} successful
+                                                    </span>
+                                                    {d.failed > 0 && (
+                                                        <span className="text-red-500 ml-2">
+                                                            {d.failed} failed
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+
                                             {d.total === 0 ? (
-                                                <div className="w-full h-1 rounded-sm bg-muted/60" />
+                                                <div className="w-full h-1.5 rounded-full bg-muted/50" />
                                             ) : (
                                                 <div
-                                                    className="w-full rounded-sm"
+                                                    className="w-full rounded-t-sm rounded-b-sm transition-all duration-300 group-hover:opacity-80"
                                                     style={{
-                                                        height: `${Math.max(pct, 6)}%`,
+                                                        height: `${Math.max(pct, 8)}%`,
                                                         backgroundColor:
                                                             d.failed > 0
                                                                 ? "#ef4444"
-                                                                : "#22c55e",
+                                                                : "var(--color-primary)",
                                                     }}
                                                 />
                                             )}
@@ -625,7 +693,7 @@ export default function DbConfigDetailsPage() {
                                     );
                                 })}
                             </div>
-                            <div className="flex justify-between text-[10px] text-muted-foreground mt-1.5">
+                            <div className="flex justify-between text-xs font-medium text-muted-foreground mt-4 pt-4 border-t border-border/50">
                                 <span>
                                     {format(
                                         new Date(
@@ -635,57 +703,68 @@ export default function DbConfigDetailsPage() {
                                         "MMM d",
                                     )}
                                 </span>
-                                <div className="flex items-center gap-3">
-                                    <span className="flex items-center gap-1">
-                                        <span className="w-2 h-2 rounded-sm bg-green-500 inline-block" />
+                                <div className="flex items-center gap-4">
+                                    <span className="flex items-center gap-1.5">
+                                        <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
                                         Success
                                     </span>
-                                    <span className="flex items-center gap-1">
-                                        <span className="w-2 h-2 rounded-sm bg-red-400 inline-block" />
+                                    <span className="flex items-center gap-1.5">
+                                        <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
                                         Failed
                                     </span>
                                 </div>
                                 <span>Today</span>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
                 )}
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <History className="h-5 w-5" />
+            <div className="bg-card border border-border/50 rounded-3xl shadow-sm overflow-hidden">
+                <div className="p-6 border-b border-border/50 bg-muted/10">
+                    <h3 className="font-medium flex items-center gap-2">
+                        <History className="h-4 w-4 text-primary" />
                         Backup History
-                    </CardTitle>
-                    <CardDescription>
-                        List of recent backups for this database. Successfull
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1 font-light">
+                        List of recent backups for this database. Successful
                         backups are available for download or restore.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
+                    </p>
+                </div>
+                <div className="p-0">
                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Date</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>File Name</TableHead>
-                                <TableHead className="w-10" />
+                        <TableHeader className="bg-muted/5">
+                            <TableRow className="hover:bg-transparent border-border/50">
+                                <TableHead className="font-medium h-12 px-6">
+                                    Date
+                                </TableHead>
+                                <TableHead className="font-medium h-12">
+                                    Status
+                                </TableHead>
+                                <TableHead className="font-medium h-12">
+                                    File Name
+                                </TableHead>
+                                <TableHead className="w-16 h-12" />
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {backups.length === 0 ? (
-                                <TableRow>
+                                <TableRow className="hover:bg-transparent border-border/50">
                                     <TableCell
                                         colSpan={4}
-                                        className="text-center text-muted-foreground h-32"
+                                        className="text-center text-muted-foreground h-48"
                                     >
-                                        <div className="flex flex-col items-center justify-center gap-2">
-                                            <Database className="h-8 w-8 opacity-20" />
-                                            <p>No backups found yet.</p>
+                                        <div className="flex flex-col items-center justify-center gap-3">
+                                            <div className="h-12 w-12 rounded-2xl bg-muted/30 flex items-center justify-center">
+                                                <Database className="h-6 w-6 text-muted-foreground/50" />
+                                            </div>
+                                            <p className="font-medium">
+                                                No backups found yet.
+                                            </p>
                                             <Button
-                                                variant="link"
+                                                variant="outline"
                                                 onClick={handleTriggerBackup}
                                                 size="sm"
+                                                className="rounded-xl mt-2"
                                             >
                                                 Trigger your first backup
                                             </Button>
@@ -694,38 +773,48 @@ export default function DbConfigDetailsPage() {
                                 </TableRow>
                             ) : (
                                 backups.map((backup) => (
-                                    <TableRow key={backup.id}>
-                                        <TableCell className="font-medium whitespace-nowrap">
+                                    <TableRow
+                                        key={backup.id}
+                                        className="border-border/50 hover:bg-muted/5 transition-colors"
+                                    >
+                                        <TableCell className="font-medium whitespace-nowrap px-6 py-4">
                                             {format(
                                                 new Date(backup.createdAt),
                                                 "MMM d, yyyy HH:mm:ss",
                                             )}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="py-4">
                                             <span
-                                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border ${
+                                                className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium border ${
                                                     backup.status === "SUCCESS"
-                                                        ? "bg-green-50 text-green-700 border-green-200"
+                                                        ? "bg-green-50/50 text-green-600 border-green-200/50"
                                                         : backup.status ===
                                                             "FAILED"
-                                                          ? "bg-red-50 text-red-700 border-red-200"
-                                                          : "bg-yellow-50 text-yellow-700 border-yellow-200"
+                                                          ? "bg-red-50/50 text-red-600 border-red-200/50"
+                                                          : "bg-amber-50/50 text-amber-600 border-amber-200/50"
                                                 }`}
                                             >
                                                 {backup.status ===
                                                     "SUCCESS" && (
                                                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
                                                 )}
+                                                {backup.status === "FAILED" && (
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 mr-1.5" />
+                                                )}
+                                                {backup.status ===
+                                                    "PENDING" && (
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse" />
+                                                )}
                                                 {backup.status}
                                             </span>
                                         </TableCell>
                                         <TableCell
-                                            className="max-w-50 truncate text-muted-foreground text-xs font-mono"
+                                            className="max-w-[200px] sm:max-w-[300px] truncate text-muted-foreground text-xs font-mono py-4"
                                             title={backup.fileName}
                                         >
-                                            {backup.fileName}
+                                            {backup.fileName || "—"}
                                         </TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="text-right px-6 py-4">
                                             {backup.status === "SUCCESS" && (
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger
@@ -734,30 +823,34 @@ export default function DbConfigDetailsPage() {
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="h-8 w-8"
+                                                            className="h-8 w-8 rounded-lg hover:bg-muted/50"
                                                         >
                                                             <MoreHorizontal className="h-4 w-4" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
+                                                    <DropdownMenuContent
+                                                        align="end"
+                                                        className="rounded-xl border-border/50 shadow-md"
+                                                    >
                                                         <DropdownMenuItem
                                                             onClick={() =>
                                                                 handleDownload(
                                                                     backup.id,
                                                                 )
                                                             }
+                                                            className="rounded-lg cursor-pointer"
                                                         >
                                                             <Download className="mr-2 h-4 w-4" />
                                                             Download
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuSeparator />
+                                                        <DropdownMenuSeparator className="bg-border/50" />
                                                         <DropdownMenuItem
                                                             onClick={() =>
                                                                 openRestoreDialog(
                                                                     backup,
                                                                 )
                                                             }
-                                                            className="text-amber-600 focus:text-amber-600"
+                                                            className="text-primary focus:text-primary focus:bg-primary/10 rounded-lg cursor-pointer font-medium"
                                                         >
                                                             <RotateCcw className="mr-2 h-4 w-4" />
                                                             Restore
@@ -771,34 +864,38 @@ export default function DbConfigDetailsPage() {
                             )}
                         </TableBody>
                     </Table>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
 
             {/* Restore Dialog */}
             <Dialog
                 open={restoreDialogOpen}
                 onOpenChange={setRestoreDialogOpen}
             >
-                <DialogContent className="sm:max-w-lg overflow-y-auto max-h-[90vh]">
-                    <DialogHeader>
-                        <DialogTitle>Restore Database</DialogTitle>
-                        <DialogDescription>
-                            You are about to restore backup from{" "}
-                            <strong>
-                                {selectedBackup &&
-                                    format(
-                                        new Date(selectedBackup.createdAt),
-                                        "PPP p",
-                                    )}
-                            </strong>
-                            .
-                        </DialogDescription>
-                    </DialogHeader>
+                <DialogContent className="sm:max-w-lg overflow-y-auto max-h-[90vh] rounded-3xl border-border/50 p-0 gap-0">
+                    <div className="p-6 border-b border-border/50 bg-muted/10">
+                        <DialogHeader>
+                            <DialogTitle className="text-xl font-medium">
+                                Restore Database
+                            </DialogTitle>
+                            <DialogDescription className="font-light mt-1.5">
+                                You are about to restore backup from{" "}
+                                <strong className="font-medium text-foreground">
+                                    {selectedBackup &&
+                                        format(
+                                            new Date(selectedBackup.createdAt),
+                                            "PPP p",
+                                        )}
+                                </strong>
+                                .
+                            </DialogDescription>
+                        </DialogHeader>
+                    </div>
 
-                    <div className="space-y-4 py-4">
-                        <div className="rounded-md bg-amber-50 p-4 border border-amber-200">
+                    <div className="p-6 space-y-6">
+                        <div className="rounded-2xl bg-amber-50/50 p-4 border border-amber-200/50">
                             <div className="flex">
-                                <div className="shrink-0">
+                                <div className="shrink-0 mt-0.5">
                                     <AlertTriangle
                                         className="h-5 w-5 text-amber-600"
                                         aria-hidden="true"
@@ -809,59 +906,71 @@ export default function DbConfigDetailsPage() {
                                     <h3 className="text-sm font-medium text-amber-800">
                                         Warning: Data Overwrite
                                     </h3>
-                                    <div className="mt-2 text-sm text-amber-700">
+                                    <div className="mt-1.5 text-sm text-amber-700/90 font-light leading-relaxed">
                                         <p>
                                             This action will completely{" "}
-                                            <strong>overwrite</strong> the
-                                            target database with data from the
-                                            backup. Ensure you have a current
-                                            backup before proceeding. This
-                                            cannot be undone.
+                                            <strong className="font-medium">
+                                                overwrite
+                                            </strong>{" "}
+                                            the target database with data from
+                                            the backup. Ensure you have a
+                                            current backup before proceeding.
+                                            This cannot be undone.
                                         </p>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <Label>Target Database to Overwrite</Label>
+                        <div className="space-y-3">
+                            <Label className="text-sm font-medium">
+                                Target Database to Overwrite
+                            </Label>
                             <Select
                                 value={targetConfigId}
                                 onValueChange={setTargetConfigId}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className="h-12 rounded-xl bg-muted/30 border-border/50">
                                     <SelectValue placeholder="Select target database" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="rounded-xl border-border/50">
                                     {allConfigs.map((c) => (
-                                        <SelectItem key={c.id} value={c.id}>
+                                        <SelectItem
+                                            key={c.id}
+                                            value={c.id}
+                                            className="rounded-lg"
+                                        >
                                             {c.label} ({c.dbType}){" "}
                                             {c.id === configId
                                                 ? "(Current)"
                                                 : ""}
                                         </SelectItem>
                                     ))}
-                                    <SelectSeparator />
-                                    <SelectItem value="__new__">
+                                    <SelectSeparator className="bg-border/50" />
+                                    <SelectItem
+                                        value="__new__"
+                                        className="rounded-lg font-medium text-primary"
+                                    >
                                         + New database (not in account)
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-muted-foreground font-light">
                                 Select an existing database or choose a new one.
                             </p>
                         </div>
 
                         {/* New database form — only visible when __new__ is selected */}
                         {targetConfigId === "__new__" && (
-                            <div className="space-y-3 rounded-md border p-4 bg-muted/30">
-                                <p className="text-sm font-medium">
+                            <div className="space-y-4 rounded-2xl border border-border/50 p-5 bg-muted/10">
+                                <p className="text-sm font-medium flex items-center gap-2">
+                                    <Database className="h-4 w-4 text-primary" />
                                     New Database Connection
                                 </p>
 
                                 {/* DB Type */}
-                                <div className="space-y-1">
-                                    <Label className="text-xs">
+                                <div className="space-y-2">
+                                    <Label className="text-xs font-medium">
                                         Database Type
                                     </Label>
                                     <Select
@@ -873,14 +982,20 @@ export default function DbConfigDetailsPage() {
                                             )
                                         }
                                     >
-                                        <SelectTrigger className="h-8">
+                                        <SelectTrigger className="h-10 rounded-lg bg-background border-border/50">
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="POSTGRES">
+                                        <SelectContent className="rounded-xl border-border/50">
+                                            <SelectItem
+                                                value="POSTGRES"
+                                                className="rounded-lg"
+                                            >
                                                 PostgreSQL
                                             </SelectItem>
-                                            <SelectItem value="MYSQL">
+                                            <SelectItem
+                                                value="MYSQL"
+                                                className="rounded-lg"
+                                            >
                                                 MySQL
                                             </SelectItem>
                                         </SelectContent>
@@ -888,8 +1003,8 @@ export default function DbConfigDetailsPage() {
                                 </div>
 
                                 {/* Connection Mode */}
-                                <div className="space-y-1">
-                                    <Label className="text-xs">
+                                <div className="space-y-2">
+                                    <Label className="text-xs font-medium">
                                         Connection Mode
                                     </Label>
                                     <Select
@@ -901,14 +1016,20 @@ export default function DbConfigDetailsPage() {
                                             )
                                         }
                                     >
-                                        <SelectTrigger className="h-8">
+                                        <SelectTrigger className="h-10 rounded-lg bg-background border-border/50">
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="fields">
+                                        <SelectContent className="rounded-xl border-border/50">
+                                            <SelectItem
+                                                value="fields"
+                                                className="rounded-lg"
+                                            >
                                                 Individual fields
                                             </SelectItem>
-                                            <SelectItem value="url">
+                                            <SelectItem
+                                                value="url"
+                                                className="rounded-lg"
+                                            >
                                                 Connection URL
                                             </SelectItem>
                                         </SelectContent>
@@ -916,12 +1037,12 @@ export default function DbConfigDetailsPage() {
                                 </div>
 
                                 {newDbTarget.connectionMode === "url" ? (
-                                    <div className="space-y-1">
-                                        <Label className="text-xs">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs font-medium">
                                             Connection URL
                                         </Label>
                                         <Input
-                                            className="h-8 text-xs font-mono"
+                                            className="h-10 text-xs font-mono rounded-lg bg-background border-border/50"
                                             placeholder={
                                                 newDbTarget.dbType ===
                                                 "POSTGRES"
@@ -938,13 +1059,13 @@ export default function DbConfigDetailsPage() {
                                         />
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <div className="space-y-1">
-                                            <Label className="text-xs">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium">
                                                 Host
                                             </Label>
                                             <Input
-                                                className="h-8 text-xs"
+                                                className="h-10 text-xs rounded-lg bg-background border-border/50"
                                                 placeholder="localhost"
                                                 value={newDbTarget.host}
                                                 onChange={(e) =>
@@ -955,12 +1076,12 @@ export default function DbConfigDetailsPage() {
                                                 }
                                             />
                                         </div>
-                                        <div className="space-y-1">
-                                            <Label className="text-xs">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium">
                                                 Port
                                             </Label>
                                             <Input
-                                                className="h-8 text-xs"
+                                                className="h-10 text-xs rounded-lg bg-background border-border/50"
                                                 type="number"
                                                 placeholder={
                                                     newDbTarget.dbType ===
@@ -977,12 +1098,12 @@ export default function DbConfigDetailsPage() {
                                                 }
                                             />
                                         </div>
-                                        <div className="space-y-1">
-                                            <Label className="text-xs">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium">
                                                 Database Name
                                             </Label>
                                             <Input
-                                                className="h-8 text-xs"
+                                                className="h-10 text-xs rounded-lg bg-background border-border/50"
                                                 placeholder="mydb"
                                                 value={newDbTarget.dbName}
                                                 onChange={(e) =>
@@ -993,12 +1114,12 @@ export default function DbConfigDetailsPage() {
                                                 }
                                             />
                                         </div>
-                                        <div className="space-y-1">
-                                            <Label className="text-xs">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium">
                                                 Username
                                             </Label>
                                             <Input
-                                                className="h-8 text-xs"
+                                                className="h-10 text-xs rounded-lg bg-background border-border/50"
                                                 placeholder="admin"
                                                 value={newDbTarget.username}
                                                 onChange={(e) =>
@@ -1009,12 +1130,12 @@ export default function DbConfigDetailsPage() {
                                                 }
                                             />
                                         </div>
-                                        <div className="col-span-2 space-y-1">
-                                            <Label className="text-xs">
+                                        <div className="col-span-2 space-y-2">
+                                            <Label className="text-xs font-medium">
                                                 Password
                                             </Label>
                                             <Input
-                                                className="h-8 text-xs"
+                                                className="h-10 text-xs rounded-lg bg-background border-border/50"
                                                 type="password"
                                                 placeholder="••••••••"
                                                 value={newDbTarget.password}
@@ -1032,69 +1153,84 @@ export default function DbConfigDetailsPage() {
                         )}
                     </div>
 
-                    <DialogFooter className="gap-2 sm:gap-0">
-                        <Button
-                            variant="outline"
-                            onClick={() => setRestoreDialogOpen(false)}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            onClick={handleRestore}
-                            disabled={restoring}
-                        >
-                            {restoring ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Restoring...
-                                </>
-                            ) : (
-                                "I Understand, Restore Data"
-                            )}
-                        </Button>
-                    </DialogFooter>
+                    <div className="p-6 border-t border-border/50 bg-muted/5">
+                        <DialogFooter className="gap-3 sm:gap-0">
+                            <Button
+                                variant="outline"
+                                onClick={() => setRestoreDialogOpen(false)}
+                                className="rounded-xl h-11"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                onClick={handleRestore}
+                                disabled={restoring}
+                                className="rounded-xl h-11 shadow-sm"
+                            >
+                                {restoring ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Restoring...
+                                    </>
+                                ) : (
+                                    "I Understand, Restore Data"
+                                )}
+                            </Button>
+                        </DialogFooter>
+                    </div>
                 </DialogContent>
             </Dialog>
 
             {/* Delete Confirmation Dialog */}
             <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-                <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Delete Database Configuration</DialogTitle>
-                        <DialogDescription>
-                            Are you sure you want to delete{" "}
-                            <strong>&quot;{config.label}&quot;</strong>? This
-                            will stop all scheduled backups for this database.
-                            Existing backups remain in storage.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter className="gap-2 sm:gap-0">
-                        <Button
-                            variant="outline"
-                            onClick={() => setDeleteDialogOpen(false)}
-                            disabled={deleting}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            onClick={handleDelete}
-                            disabled={deleting}
-                        >
-                            {deleting ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Deleting...
-                                </>
-                            ) : (
-                                <>
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    Delete
-                                </>
-                            )}
-                        </Button>
-                    </DialogFooter>
+                <DialogContent className="sm:max-w-md rounded-3xl border-border/50 p-0 gap-0 overflow-hidden">
+                    <div className="p-6 border-b border-border/50 bg-destructive/5">
+                        <DialogHeader>
+                            <DialogTitle className="text-xl font-medium text-destructive flex items-center gap-2">
+                                <AlertTriangle className="h-5 w-5" />
+                                Delete Configuration
+                            </DialogTitle>
+                            <DialogDescription className="font-light mt-2 text-foreground/80">
+                                Are you sure you want to delete{" "}
+                                <strong className="font-medium text-foreground">
+                                    &quot;{config.label}&quot;
+                                </strong>
+                                ? This will stop all scheduled backups for this
+                                database. Existing backups remain in storage.
+                            </DialogDescription>
+                        </DialogHeader>
+                    </div>
+                    <div className="p-6 bg-muted/5">
+                        <DialogFooter className="gap-3 sm:gap-0">
+                            <Button
+                                variant="outline"
+                                onClick={() => setDeleteDialogOpen(false)}
+                                disabled={deleting}
+                                className="rounded-xl h-11"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                onClick={handleDelete}
+                                disabled={deleting}
+                                className="rounded-xl h-11 shadow-sm"
+                            >
+                                {deleting ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Deleting...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Delete Configuration
+                                    </>
+                                )}
+                            </Button>
+                        </DialogFooter>
+                    </div>
                 </DialogContent>
             </Dialog>
         </div>

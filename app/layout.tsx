@@ -1,11 +1,11 @@
 import { Navbar } from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/context/auth-context";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const font = Plus_Jakarta_Sans({ subsets: ["latin"] });
 
 export const metadata = {
     title: "SaveYourDB",
@@ -19,16 +19,20 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={inter.className}>
+            <body
+                className={`${font.className} antialiased selection:bg-primary/20 selection:text-primary`}
+            >
                 <ThemeProvider
                     attribute="class"
                     defaultTheme="system"
                     enableSystem
                 >
                     <AuthProvider>
-                        <div className="relative flex min-h-screen flex-col">
+                        <div className="relative flex min-h-screen flex-col bg-background text-foreground">
                             <Navbar />
-                            <main className="flex-1">{children}</main>
+                            <main className="flex-1 flex flex-col">
+                                {children}
+                            </main>
                         </div>
                         <Toaster position="top-center" richColors />
                     </AuthProvider>
