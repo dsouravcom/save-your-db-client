@@ -126,3 +126,27 @@ export interface DashboardStats {
     last7dActivity: DailyActivity[];
     configSummaries: ConfigSummary[];
 }
+
+export type RestoreStatus = "SUCCESS" | "FAILED";
+export type RestoreTargetType = "same" | "saved" | "adhoc";
+
+export interface RestoreHistory {
+    id: string;
+    configId: string;
+    backupId: string;
+    backupFileName?: string | null;
+    backupCreatedAt?: string | null;
+    targetType: RestoreTargetType;
+    targetConfigId?: string | null;
+    targetConfigLabel?: string | null;
+    targetDbType: string;
+    targetConnectionMode: string;
+    targetConnectionUrl?: string | null;
+    targetHost?: string | null;
+    targetPort?: number | null;
+    targetDbName?: string | null;
+    targetUsername?: string | null;
+    status: RestoreStatus;
+    errorMessage?: string | null;
+    restoredAt: string;
+}

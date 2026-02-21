@@ -407,6 +407,17 @@ export default function DbConfigDetailsPage() {
                                 <Pencil className="mr-2 h-4 w-4" />
                                 Edit Configuration
                             </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() =>
+                                    router.push(
+                                        `/dashboard/${configId}/history`,
+                                    )
+                                }
+                                className="rounded-lg cursor-pointer"
+                            >
+                                <History className="mr-2 h-4 w-4" />
+                                Restore History
+                            </DropdownMenuItem>
                             <DropdownMenuSeparator className="bg-border/50" />
                             <DropdownMenuItem
                                 onClick={() => setDeleteDialogOpen(true)}
