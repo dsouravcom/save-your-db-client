@@ -314,14 +314,3 @@ npm start
 ## License
 
 ISC
-
----
-
-## Related Documentation
-
-- [Backend README](../server/README.md) — Server setup & API
-- [API_DOCS](../server/API_DOCS.md) — Complete REST API reference
-- [Next.js Docs](https://nextjs.org/docs) — Framework documentation
-- [React Docs](https://react.dev) — React library reference
-- [Tailwind CSS](https://tailwindcss.com/docs) — CSS framework
-- [Framer Motion](https://www.framer.com/motion) — Animation library
